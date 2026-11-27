@@ -41,6 +41,7 @@ e abrir `app_url` e `grafana_url`.
 | Ação | Comando (na raiz do repositório) |
 |---|---|
 | Ver o estado do ambiente | `./scripts/status.sh` |
+| Verificação completa (Terraform + AWS + aplicação) | `./scripts/verificar.sh` |
 | Pausar ao fim do dia | `./scripts/pausar.sh` |
 | Retomar | `./scripts/retomar.sh` |
 | Demonstrar balanceamento | `./scripts/teste-ha.sh balanceamento` |
