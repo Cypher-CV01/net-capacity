@@ -5,10 +5,10 @@
 | Integrante | Papel |
 |---|---|
 | **Luan Medeiros** | Infraestrutura e IaC (Terraform, AWS, alta disponibilidade) |
-| **[Nome do integrante 2]** | Aplicação (frontend, backend, banco, mensageria, serverless) |
-| **[Nome do integrante 3]** | Observabilidade (Prometheus, Loki, Grafana, evidências) |
+| **Fredy** | Aplicação (frontend, backend, banco, mensageria, serverless) |
+| **Tiago** | Observabilidade (Prometheus, Loki, Grafana, evidências) |
 
-| Etapa / entregável | Luan | Integrante 2 | Integrante 3 |
+| Etapa / entregável | Luan | Fredy | Tiago |
 |---|---|---|---|
 | Cenário, requisitos e funcionalidades | C | A/R | C |
 | 0 — RACI da equipe | A/R | C | C |
