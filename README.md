@@ -76,7 +76,7 @@ EC2 ops: Prometheus (descobre as instâncias) · Loki (logs) · Grafana (Prometh
 | Entrada | **Application Load Balancer** em 2 zonas, health check em `/health` a cada 15 s (passa por Nginx → API → banco) | Instância doente sai do balanceamento em ~45 s; o tráfego segue para a outra |
 | Aplicação | **Auto Scaling Group** com mínimo 2 instâncias, uma em cada AZ; instâncias idênticas e sem estado | Instância perdida é substituída automaticamente (nova sobe em ~8 min); a outra atende sozinha enquanto isso |
 | Escalabilidade | Política *target tracking*: CPU média de 60%, de 2 até 4 instâncias | Carga alta → novas instâncias entram no ALB e no Prometheus sozinhas |
-| Atualização | *Instance refresh* rolling (mín. 50% saudáveis) | Deploy troca instâncias uma a uma, sem derrubar o site |
+| Atualização | Troca gradual (`scripts/atualizar-app.sh`): uma instância por vez, a próxima só depois da nova ficar saudável no ALB | Deploy sem derrubar o site. (O *instance refresh* nativo do Auto Scaling é bloqueado no Learner Lab; em produção ele faria esse papel) |
 | Processamento | **Consumidores concorrentes** na fila SQS (um processor por instância) | Se um processor cai, o outro continua; mensagens não confirmadas voltam para a fila |
 | Mensageria | **Amazon SQS** (serviço gerenciado, replicado em várias AZs), retenção de 1 dia, DLQ após 5 falhas | Se todos os processors param, a fila acumula e esvazia quando voltam, **sem perda de dados** |
 | Banco | **Amazon RDS** com backup automático; opção `db_multi_az = true` cria réplica síncrona em outra AZ com failover automático | Com Multi-AZ, failover em 1–2 min; a API e o processor reconectam sozinhos |

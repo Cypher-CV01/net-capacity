@@ -2,13 +2,17 @@
 # (Prometheus, Loki, Grafana). Também aplica as migrações do banco na criação.
 
 locals {
-  database_url = "postgresql://${var.db_username}:${var.db_password}@${aws_db_instance.postgres.address}:5432/netcapacity"
+  # IP privado fixo: o endereço do Loki usado pelas instâncias da aplicação não muda
+  # quando a instância ops é recriada.
+  ops_private_ip = cidrhost(aws_subnet.public[0].cidr_block, 10) # 10.0.1.10
+  database_url   = "postgresql://${var.db_username}:${var.db_password}@${aws_db_instance.postgres.address}:5432/netcapacity"
 }
 
 resource "aws_instance" "ops" {
   ami                    = data.aws_ami.al2023.id
   instance_type          = var.ops_instance_type
   subnet_id              = aws_subnet.public[0].id
+  private_ip             = local.ops_private_ip
   vpc_security_group_ids = [aws_security_group.ops.id]
   key_name               = var.key_name
   iam_instance_profile   = "LabInstanceProfile"
@@ -38,6 +42,10 @@ resource "aws_instance" "ops" {
     poll_interval_seconds  = var.poll_interval_seconds
   })
   user_data_replace_on_change = true
+
+  lifecycle {
+    ignore_changes = [ami] # nova AMI da AWS não recria a instância sozinha
+  }
 
   tags = {
     Name = "${var.project}-ops"

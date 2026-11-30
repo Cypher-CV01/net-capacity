@@ -47,8 +47,13 @@ resource "aws_launch_template" "app" {
     sqs_queue_url = aws_sqs_queue.samples.url
     region        = var.region
     threshold     = var.alert_threshold_percent
-    loki_url      = "http://${aws_instance.ops.private_ip}:3100"
+    loki_url      = "http://${local.ops_private_ip}:3100"
   }))
+
+  # Nova AMI publicada pela AWS não troca nada sozinha (evita substituições surpresa).
+  lifecycle {
+    ignore_changes = [image_id]
+  }
 
   tag_specifications {
     resource_type = "instance"
@@ -78,14 +83,8 @@ resource "aws_autoscaling_group" "app" {
     version = aws_launch_template.app.latest_version
   }
 
-  # Mudou o código de inicialização? Troca as instâncias uma a uma, sem derrubar o site.
-  instance_refresh {
-    strategy = "Rolling"
-    preferences {
-      min_healthy_percentage = 50
-      instance_warmup        = 600
-    }
-  }
+  # Sem instance_refresh: o Learner Lab bloqueia autoscaling:StartInstanceRefresh.
+  # A troca gradual das instâncias é feita por scripts/atualizar-app.sh.
 
   tag {
     key                 = "Project"

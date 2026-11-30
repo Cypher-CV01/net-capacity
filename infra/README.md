@@ -9,7 +9,7 @@ Terraform executado pelo **AWS CloudShell** no AWS Academy Learner Lab (`us-east
 | `vpc.tf` | VPC `10.0.0.0/16`, 2 subnets públicas + 2 privadas (2 AZs), Internet Gateway, rotas |
 | `security.tf` | Security groups por camada: ALB, app, ops, banco (regras mínimas entre eles) |
 | `alb.tf` | Application Load Balancer, target group (health check `/health`), listener HTTP 80 |
-| `app.tf` | Launch template (Amazon Linux 2023, IMDSv2) + Auto Scaling Group (mín 2, máx 4, 2 AZs) + política de CPU 60% + instance refresh |
+| `app.tf` | Launch template (Amazon Linux 2023, IMDSv2) + Auto Scaling Group (mín 2, máx 4, 2 AZs) + política de CPU 60% |
 | `ops.tf` | EC2 de operação (coletor, Prometheus, Loki, Grafana) + Elastic IP; aplica as migrações do banco |
 | `rds.tf` | RDS PostgreSQL 16 `db.t3.micro` em subnets privadas (Multi-AZ opcional) |
 | `sqs.tf` | Fila `netcapacity-samples` (long polling, criptografada) + DLQ |
@@ -17,7 +17,8 @@ Terraform executado pelo **AWS CloudShell** no AWS Academy Learner Lab (`us-east
 | `user_data_app.sh.tftpl` / `user_data_ops.sh.tftpl` | Inicialização das instâncias (Docker, clone do repositório, `.env`, `docker compose up`) |
 
 Restrições do Learner Lab atendidas: sem criação de IAM (usa `LabRole` e `LabInstanceProfile`), key pair `vockey`,
-sem NAT Gateway, tipos de instância permitidos.
+sem NAT Gateway, tipos de instância permitidos, sem *instance refresh* (bloqueado por política da AWS Academy).
+A AMI fica fixa após a criação (`ignore_changes`) e a instância ops tem IP privado fixo (`10.0.1.10`, endereço do Loki).
 
 ## Implantação (CloudShell)
 
@@ -46,7 +47,7 @@ e abrir `app_url` e `grafana_url`.
 | Retomar | `./scripts/retomar.sh` |
 | Demonstrar balanceamento | `./scripts/teste-ha.sh balanceamento` |
 | Demonstrar falha de instância | `./scripts/teste-ha.sh falha` |
-| Publicar código novo nas instâncias app | `git push` e depois `aws autoscaling start-instance-refresh --auto-scaling-group-name netcapacity-app-asg` |
+| Publicar código novo nas instâncias app | `git push` e depois `./scripts/atualizar-app.sh` (troca uma instância por vez) |
 | Atualizar a instância ops | SSH → `cd /opt/netcapacity && sudo git pull && sudo docker compose -f deploy/docker-compose.ops.yml --env-file .env up -d --build` |
 | Apagar tudo (custo zero) | `cd infra/terraform && terraform destroy` |
 
